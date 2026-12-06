@@ -8,8 +8,8 @@ Projeto em desenvolvimento por fases; cada fase só avança depois de testada co
 | Fase | O que faz | Situação |
 |---|---|---|
 | 1 | Presença: ver os amigos (avatar + nome) no workshop | testado |
-| 2A | Carteira compartilhada (dinheiro e Rep), o host manda | em teste |
-| 2B | Inventário e peças compradas | pendente |
+| 2A | Carteira compartilhada (dinheiro e Rep), o host manda | OK |
+| 2B | Inventário compartilhado (compra, entrega, venda, instalar peça) | em teste (v2.3) |
 | 2C | Jobs | pendente |
 | 2D | E-mails | pendente |
 | 3 | Peças físicas e bancadas | pendente |
@@ -22,7 +22,8 @@ Projeto em desenvolvimento por fases; cada fase só avança depois de testada co
 - **F10** sai, **F7** esconde o painel.
 - O host é a autoridade do dinheiro: pedidos dos amigos chegam ao host (com confirmação e reenvio),
   que aplica e devolve o valor oficial.
-- Patches com Harmony em `CareerStatus.AddCash / SpendCash / AddKudos`.
+- Patches com Harmony em `CareerStatus.AddCash / SpendCash / AddKudos` (carteira) e `AddItemToInventory / RemoveItemFromInventory` (inventário).
+- Dinheiro e inventário vão por canais diferentes: UDP para posição e carteira; TCP (`Reliable.cs`) para o inventário, que não pode se perder. A porta 27015 precisa estar liberada em UDP e TCP.
 
 ## Compilar
 

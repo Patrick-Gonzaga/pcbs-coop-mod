@@ -19,6 +19,7 @@ namespace PCBSCoop
         const byte HELLO = 0, STATE = 1, LEAVE = 2, WELCOME = 3, CASHREQ = 4, CASHACK = 5, CASHSET = 6;
         const float Timeout = 6f;
 
+        public Reliable Rel = new Reliable();
         public int ClientCount { get { return clients.Count; } }
         public bool IsHost { get; private set; }
         public bool Active { get; private set; }
@@ -53,6 +54,7 @@ namespace PCBSCoop
             sock.Bind(new IPEndPoint(IPAddress.Any, port));
             sock.Blocking = false;
             IsHost = true; Active = true; MyId = 0;
+            Rel.StartHost(port);
             Status = "Host na porta " + port;
         }
 
@@ -66,12 +68,14 @@ namespace PCBSCoop
             sock.Bind(new IPEndPoint(IPAddress.Any, 0));
             sock.Blocking = false;
             IsHost = false; Active = true; MyId = -1; lastRecvFromHost = now;
+            Rel.StartClient(server);
             Status = "Conectando a " + host + ":" + port + "...";
             SendHello();
         }
 
         public void Stop()
         {
+            Rel.Stop();
             if (sock != null)
             {
                 try
@@ -131,6 +135,7 @@ namespace PCBSCoop
         public void Poll(float now)
         {
             if (!Active) return;
+            Rel.Poll(now);
             if (!IsHost && pending.Count > 0)
                 foreach (var kv in new List<KeyValuePair<int, Pending>>(pending))
                     if (now - kv.Value.Last > 0.3f) { kv.Value.Last = now; SendReq(kv.Key, kv.Value); }
@@ -156,7 +161,7 @@ namespace PCBSCoop
 
         void DropClient(int id)
         {
-            clients.Remove(id); lastSeen.Remove(id); Peers.Remove(id);
+            clients.Remove(id); lastSeen.Remove(id); Peers.Remove(id); Rel.DropClient(id);
             var b = new byte[] { LEAVE, (byte)id };
             foreach (var c in clients.Values) sock.SendTo(b, c);
             if (PeerLeft != null) PeerLeft(id);
@@ -213,7 +218,7 @@ namespace PCBSCoop
             {
                 if (!from.Equals(server)) return;
                 lastRecvFromHost = now;
-                if (type == WELCOME) { MyId = r.ReadByte(); Status = "Conectado (id " + MyId + ")"; }
+                if (type == WELCOME) { MyId = r.ReadByte(); Status = "Conectado (id " + MyId + ")"; Rel.SetMyId(MyId); }
                 else if (type == STATE) { var s = Decode(r); if (s.Id != MyId) Peers[s.Id] = s; }
                 else if (type == CASHACK) { pending.Remove(r.ReadInt32()); }
                 else if (type == CASHSET) { int c = r.ReadInt32(); int k = r.ReadInt32(); if (CashSet != null) CashSet(c, k); }

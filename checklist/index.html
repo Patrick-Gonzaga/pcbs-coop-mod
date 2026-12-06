@@ -63,7 +63,7 @@ const PHASES = [
       {id:"f1d", t:"Instalador acha o jogo ou pede o caminho", d:"No PC do amigo, sem disco F: cola o caminho ou escolhe a pasta."}
     ], done:true, preChecked:["f1a","f1b","f1d"]},
 
-  { id:"f2a", title:"Fase 2A · Carteira compartilhada (dinheiro e kudos)", status:"test", note:"<b>Pronto para testar.</b> O host manda no dinheiro; o amigo passa a ver o mesmo valor. O painel do mod mostra 'Carteira compartilhada'.",
+  { id:"f2a", title:"Fase 2A · Carteira compartilhada (dinheiro e kudos)", status:"test", note:"Você confirmou que a 2A está OK. Fica aqui só como referência.",
     items:[
       {id:"a1", t:"Os dois veem o mesmo dinheiro e kudos", d:"Compare o painel 'Carteira compartilhada' e o HUD do jogo, nos dois PCs."},
       {id:"a2", t:"Amigo compra algo e o dinheiro cai nos DOIS", d:"Compra pelo tablet/loja. O valor deve bater em ambos em até ~1 segundo."},
@@ -73,11 +73,14 @@ const PHASES = [
       {id:"a6", t:"Sair (F10) e entrar de novo (F9) volta a sincronizar", d:"Depois de reconectar, o amigo vê de novo o valor do host."}
     ]},
 
-  { id:"f2b", title:"Fase 2B · Inventário e peças compradas", status:"todo", note:"Ainda não implementado. Peças compradas por um aparecem no inventário de todos.",
+  { id:"f2b", title:"Fase 2B · Inventário compartilhado", status:"test", note:"<b>Pronto para testar (v2.3).</b> O host manda no inventário: tudo que entra ou sai (compra, venda, instalar peça) vale para todos. <b>Conecte (F8/F9) só depois de entrar no workshop</b> e use um New Game: o inventário do amigo é substituído pelo do host. O painel do mod mostra 'Inventário sincronizado: N itens'.",
     items:[
-      {id:"b1", t:"Peça comprada por um aparece no inventário do outro", d:""},
-      {id:"b2", t:"Vender uma peça remove do inventário dos dois", d:""},
-      {id:"b3", t:"Entregas da loja chegam para o host e amigos veem", d:""}
+      {id:"b1", t:"Amigo conecta e recebe o inventário do host", d:"Painel do amigo: 'Inventário sincronizado'. A lista do Inventário (tablet/PC) fica igual nos dois."},
+      {id:"b2", t:"Compra com entrega imediata aparece nos DOIS", d:"Comprar pelo tablet/loja com entrega no mesmo dia/imediata; a peça entra no inventário de ambos."},
+      {id:"b3", t:"Entrega comum: ao pegar a caixa, as peças aparecem nos dois", d:"Quem pegar a caixa de entrega: as peças entram no inventário de todos."},
+      {id:"b4", t:"Vender uma peça remove dos dois e o dinheiro sobe nos dois", d:"Vender pelo Inventário; some da lista de ambos e a carteira compartilhada sobe."},
+      {id:"b5", t:"Instalar uma peça num PC tira do inventário dos dois", d:"O PC em si ainda NÃO é sincronizado (Fase 3), só o inventário."},
+      {id:"b6", t:"Sair (F10) e entrar de novo volta a sincronizar", d:"Se um lado ficar diferente, o mod corrige sozinho em alguns segundos."}
     ]},
 
   { id:"f2c", title:"Fase 2C · Jobs", status:"todo", note:"Ainda não implementado.",

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace PCBSCoop
 {
-    [BepInPlugin("com.patrick.pcbscoop", "PCBS Coop", "0.2.0")]
+    [BepInPlugin("com.patrick.pcbscoop", "PCBS Coop", "2.3.0")]
     public class Plugin : BaseUnityPlugin
     {
         ConfigEntry<string> cfgName, cfgHost;
@@ -24,11 +24,14 @@ namespace PCBSCoop
             cfgHost = Config.Bind("Coop", "EnderecoDoHost", "127.0.0.1", "IP do host (use o IP do ZeroTier/Radmin/Tailscale)");
             cfgPort = Config.Bind("Coop", "Porta", 27015, "Porta UDP");
             Wallet.Net = net; Wallet.Log = Logger;
+            InvSync.Net = net; InvSync.Log = Logger;
+            net.Rel.Message += InvSync.OnMessage;
+            net.Rel.ClientReady += InvSync.OnClientReady;
             net.CashRequest += Wallet.ApplyRequest;
             net.CashSet += Wallet.ApplySet;
             new HarmonyLib.Harmony("com.patrick.pcbscoop").PatchAll(typeof(Wallet).Assembly);
             net.PeerLeft += id => { Avatar a; if (avatars.TryGetValue(id, out a)) { a.Destroy(); avatars.Remove(id); } };
-            Logger.LogInfo("PCBS Coop 0.2.0 carregado. F8=Host  F9=Entrar  F10=Sair  F7=ocultar painel");
+            Logger.LogInfo("PCBS Coop 2.3 carregado. F8=Host  F9=Entrar  F10=Sair  F7=ocultar painel");
         }
 
         void OnDestroy() { net.Stop(); }
@@ -36,13 +39,14 @@ namespace PCBSCoop
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.F7)) showUi = !showUi;
-            if (Input.GetKeyDown(KeyCode.F8)) { Wallet.Reset(); try { net.StartHost(cfgPort.Value, cfgName.Value); } catch (System.Exception e) { net.Status = "Erro: " + e.Message; } }
-            if (Input.GetKeyDown(KeyCode.F9)) { Wallet.Reset(); try { net.StartClient(cfgHost.Value, cfgPort.Value, cfgName.Value, Time.realtimeSinceStartup); } catch (System.Exception e) { net.Status = "Erro: " + e.Message; } }
-            if (Input.GetKeyDown(KeyCode.F10)) { net.Stop(); ClearAvatars(); Wallet.Reset(); }
+            if (Input.GetKeyDown(KeyCode.F8)) { Wallet.Reset(); InvSync.Reset(); try { net.StartHost(cfgPort.Value, cfgName.Value); } catch (System.Exception e) { net.Status = "Erro: " + e.Message; } }
+            if (Input.GetKeyDown(KeyCode.F9)) { Wallet.Reset(); InvSync.Reset(); try { net.StartClient(cfgHost.Value, cfgPort.Value, cfgName.Value, Time.realtimeSinceStartup); } catch (System.Exception e) { net.Status = "Erro: " + e.Message; } }
+            if (Input.GetKeyDown(KeyCode.F10)) { net.Stop(); ClearAvatars(); Wallet.Reset(); InvSync.Reset(); }
 
             float now = Time.realtimeSinceStartup;
             net.Poll(now);
             Wallet.Tick(now);
+            InvSync.Tick(now);
             if (!net.Active) return;
 
             sendTimer += Time.unscaledDeltaTime;
@@ -96,7 +100,7 @@ namespace PCBSCoop
         void OnGUI()
         {
             if (!showUi) return;
-            GUI.Box(new Rect(10, 10, 330, 118), "PCBS Coop");
+            GUI.Box(new Rect(10, 10, 330, 138), "PCBS Coop");
             GUI.Label(new Rect(18, 30, 320, 20), net.Status + "  (amigos: " + net.Peers.Count + ")");
             GUI.Label(new Rect(18, 48, 320, 36), "F8 Host | F9 Entrar (" + cfgHost.Value + ":" + cfgPort.Value + ") | F10 Sair | F7 ocultar");
             string w;
@@ -106,6 +110,12 @@ namespace PCBSCoop
             string dbg = !net.Active ? "" : net.IsHost ? "enviados ao amigo: " + Wallet.TxCount : "recebidos do host: " + Wallet.RxCount;
             if (!string.IsNullOrEmpty(Wallet.LastError)) dbg += "  ERRO: " + Wallet.LastError;
             GUI.Label(new Rect(18, 102, 320, 20), dbg);
+            string inv = !net.Active ? "" : net.IsHost
+                ? "Inventario: " + InvSync.Count + " itens | enviados: " + InvSync.EventsSent
+                : (InvSync.Synced ? "Inventario sincronizado: " : (net.Rel.Connected ? "Inventario: aguardando o host... " : "Inventario: conectando canal... ")) + InvSync.Count + " itens";
+            if (!string.IsNullOrEmpty(InvSync.Info)) inv += "  " + InvSync.Info;
+            else if (!string.IsNullOrEmpty(net.Rel.Error)) inv += "  " + net.Rel.Error;
+            GUI.Label(new Rect(18, 120, 320, 20), inv);
         }
     }
 
