@@ -1,0 +1,9 @@
+﻿PCBS COOP - como usar
+1. Extraia o ZIP inteiro (nao rode de dentro do zip).
+2. Duplo clique em "INSTALAR (clique aqui).bat". Ele acha o jogo sozinho; se nao achar, pede para voce colar o caminho da pasta do jogo (a que tem o PCBS.exe) ou abre uma janela para escolher. Dica: tambem da para ARRASTAR a pasta do jogo em cima do arquivo INSTALAR.bat.
+3. Entrem todos na mesma rede virtual (ZeroTier, Radmin VPN ou Tailscale) e anotem o IP do host.
+4. No jogo: o host aperta F8; os amigos apertam F9 (o IP do host fica em BepInEx\config\com.patrick.pcbscoop.cfg).
+   F10 sai, F7 esconde o painel.
+Para remover: "DESINSTALAR.bat".
+Todos precisam do mesmo jogo/versao. Versao 0.1: por enquanto so mostra os amigos andando no workshop.
+

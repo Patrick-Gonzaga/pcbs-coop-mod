@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCBS Coop – Checklist de fases</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#171e2e; --line:#26304a; --txt:#e8edf7; --mut:#8d99b5;
+    --ok:#3ecf8e; --test:#f5b942; --todo:#5b6784; --acc:#5aa9ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;padding:20px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--mut);margin:0 0 14px}
+  .total{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+  .how{background:#1b2540;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;color:var(--mut);font-size:13px}
+  .how b{color:var(--txt)}
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+  .phase.done{border-color:var(--ok)}
+  .ph{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .ph h2{font-size:16px;margin:0;flex:1;min-width:200px}
+  .tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.04em}
+  .t-ok{background:rgba(62,207,142,.15);color:var(--ok)}
+  .t-test{background:rgba(245,185,66,.15);color:var(--test)}
+  .t-todo{background:rgba(91,103,132,.25);color:var(--mut)}
+  button.okbtn{background:transparent;color:var(--ok);border:1px solid var(--ok);border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+  button.okbtn:hover{background:rgba(62,207,142,.12)}
+  button.okbtn.on{background:var(--ok);color:#06210f}
+  button.okbtn:disabled{opacity:.35;cursor:not-allowed}
+  ul{list-style:none;margin:0;padding:6px 0}
+  li{padding:8px 14px;display:flex;gap:10px;align-items:flex-start}
+  li label{display:flex;gap:10px;cursor:pointer;flex:1}
+  input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--ok);flex:none}
+  li.pend{opacity:.5}
+  .desc{color:var(--mut);font-size:13px;display:block}
+  .note{padding:8px 14px 12px;color:var(--mut);font-size:13px}
+  .note b{color:var(--test)}
+  .foot{color:var(--mut);font-size:12px;margin-top:18px;text-align:center}
+  button.reset{background:none;border:none;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PCBS Coop · Checklist de fases</h1>
+  <p class="sub">Teste cada requisito no jogo, marque a caixinha e, quando tudo estiver certo, clique em <b>OK da fase</b>.</p>
+  <div class="total"><span id="tot">0/0</span><div class="bar"><i id="barfill"></i></div></div>
+  <div class="how"><b>Como testar:</b> um de vocês aperta <b>F8</b> (host) e os outros <b>F9</b> (entrar). Use um <b>New Game / save de teste</b>: a carteira do amigo é sobrescrita pela do host. Se algo falhar, me conte o que o painel de cada um mostra. Seu progresso fica salvo neste navegador.</div>
+  <div id="phases"></div>
+  <p class="foot">Depois de dar OK numa fase, me avise no chat e eu sigo para a próxima. <button class="reset" id="reset">limpar tudo</button></p>
+</div>
+
+<script>
+const PHASES = [
+  { id:"f1", title:"Fase 1 · Presença (ver os amigos)", status:"test", note:"Você já testou e disse que está ok. Falta só conferir o ajuste do nome.",
+    items:[
+      {id:"f1a", t:"Conectar com F8 (host) e F9 (amigo)", d:"O painel mostra 'Conectado' no amigo e 'Host – 1 amigo(s)' no host."},
+      {id:"f1b", t:"Ver o avatar do amigo no workshop", d:"Cápsula azul na posição e direção certas, mesma cena."},
+      {id:"f1c", t:"Nome pequeno e limitado a 12 caracteres", d:"Nomes maiores aparecem cortados com '...'. Fonte menor que antes."},
+      {id:"f1d", t:"Instalador acha o jogo ou pede o caminho", d:"No PC do amigo, sem disco F: cola o caminho ou escolhe a pasta."}
+    ], done:true, preChecked:["f1a","f1b","f1d"]},
+
+  { id:"f2a", title:"Fase 2A · Carteira compartilhada (dinheiro e kudos)", status:"test", note:"<b>Pronto para testar.</b> O host manda no dinheiro; o amigo passa a ver o mesmo valor. O painel do mod mostra 'Carteira compartilhada'.",
+    items:[
+      {id:"a1", t:"Os dois veem o mesmo dinheiro e kudos", d:"Compare o painel 'Carteira compartilhada' e o HUD do jogo, nos dois PCs."},
+      {id:"a2", t:"Amigo compra algo e o dinheiro cai nos DOIS", d:"Compra pelo tablet/loja. O valor deve bater em ambos em até ~1 segundo."},
+      {id:"a3", t:"Host compra algo e o dinheiro cai nos dois", d:"Mesmo teste, agora do lado do host."},
+      {id:"a4", t:"Ganhar dinheiro (entregar job / vender peça) sobe para os dois", d:"Quem fizer, o valor sobe em ambos."},
+      {id:"a5", t:"Amigo sem dinheiro suficiente não consegue gastar", d:"O host recusa e o valor do amigo volta ao correto."},
+      {id:"a6", t:"Sair (F10) e entrar de novo (F9) volta a sincronizar", d:"Depois de reconectar, o amigo vê de novo o valor do host."}
+    ]},
+
+  { id:"f2b", title:"Fase 2B · Inventário e peças compradas", status:"todo", note:"Ainda não implementado. Peças compradas por um aparecem no inventário de todos.",
+    items:[
+      {id:"b1", t:"Peça comprada por um aparece no inventário do outro", d:""},
+      {id:"b2", t:"Vender uma peça remove do inventário dos dois", d:""},
+      {id:"b3", t:"Entregas da loja chegam para o host e amigos veem", d:""}
+    ]},
+
+  { id:"f2c", title:"Fase 2C · Jobs", status:"todo", note:"Ainda não implementado.",
+    items:[
+      {id:"c1", t:"Job aceito por um aparece para todos", d:""},
+      {id:"c2", t:"Job entregue conta para todos (dinheiro e kudos)", d:""},
+      {id:"c3", t:"Lista de jobs igual nos dois", d:""}
+    ]},
+
+  { id:"f2d", title:"Fase 2D · E-mails", status:"todo", note:"Ainda não implementado.",
+    items:[
+      {id:"d1", t:"E-mail novo chega para todos ao mesmo tempo", d:""},
+      {id:"d2", t:"Ler/apagar um e-mail reflete nos dois", d:""}
+    ]},
+
+  { id:"f3", title:"Fase 3 · Peças físicas e bancadas", status:"todo", note:"Ainda não implementado. A parte mais difícil.",
+    items:[
+      {id:"e1", t:"Pegar e soltar uma peça: o outro vê a peça se mover", d:""},
+      {id:"e2", t:"PC na bancada aparece igual para os dois", d:""},
+      {id:"e3", t:"Encaixar/remover peça em slot é visto pelo outro", d:""}
+    ]},
+
+  { id:"f4", title:"Fase 4 · Detalhes (parafusos, cabos, benchmark)", status:"todo", note:"Ainda não implementado.",
+    items:[
+      {id:"g1", t:"Parafusos e cabos sincronizados", d:""},
+      {id:"g2", t:"Benchmark e temperatura iguais para os dois", d:""}
+    ]}
+];
+
+const KEY = "pcbs-coop-checklist-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { state = {}; }
+if (!state.__init) {
+  state.__init = true;
+  PHASES.forEach(p => (p.preChecked||[]).forEach(id => state[id] = true));
+  if (PHASES[0].done) state["ok_f1"] = true;
+  save();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+function render(){
+  const root = document.getElementById("phases"); root.innerHTML = "";
+  let tot = 0, doneN = 0;
+  PHASES.forEach(p => {
+    const implemented = p.status !== "todo";
+    const checked = p.items.filter(i => state[i.id]).length;
+    const allChecked = checked === p.items.length;
+    const ok = !!state["ok_" + p.id];
+    tot += p.items.length; doneN += checked;
+
+    const sec = document.createElement("section");
+    sec.className = "phase" + (ok ? " done" : "");
+    const tagCls = ok ? "t-ok" : (implemented ? "t-test" : "t-todo");
+    const tagTxt = ok ? "Fase OK" : (implemented ? "Pronto p/ testar" : "Ainda não feito");
+    sec.innerHTML = `<div class="ph"><h2>${p.title}</h2><span class="tag ${tagCls}">${tagTxt}</span>
+      <span style="color:var(--mut);font-size:13px">${checked}/${p.items.length}</span>
+      <button class="okbtn ${ok ? "on" : ""}" data-ok="${p.id}" ${(!implemented || (!allChecked && !ok)) ? "disabled" : ""}>${ok ? "✓ OK dado" : "OK da fase"}</button></div>`;
+    const ul = document.createElement("ul");
+    p.items.forEach(i => {
+      const li = document.createElement("li");
+      if (!implemented) li.className = "pend";
+      li.innerHTML = `<label><input type="checkbox" data-i="${i.id}" ${state[i.id] ? "checked" : ""} ${implemented ? "" : "disabled"}>
+        <span>${i.t}${i.d ? `<span class="desc">${i.d}</span>` : ""}</span></label>`;
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    if (p.note) { const n = document.createElement("div"); n.className = "note"; n.innerHTML = p.note; sec.appendChild(n); }
+    root.appendChild(sec);
+  });
+  document.getElementById("tot").textContent = doneN + "/" + tot;
+  document.getElementById("barfill").style.width = (tot ? doneN/tot*100 : 0) + "%";
+}
+
+document.addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.i;
+  if (id) { state[id] = e.target.checked; if (!e.target.checked) { const p = PHASES.find(p => p.items.some(i => i.id === id)); delete state["ok_" + p.id]; } save(); render(); }
+});
+document.addEventListener("click", e => {
+  const pid = e.target.dataset && e.target.dataset.ok;
+  if (pid) { state["ok_" + pid] = !state["ok_" + pid]; save(); render(); }
+});
+document.getElementById("reset").addEventListener("click", () => {
+  state = {}; try { localStorage.removeItem(KEY); } catch(e){}
+  state.__init = false; location.reload();
+});
+render();
+</script>
+</body>
+</html>
